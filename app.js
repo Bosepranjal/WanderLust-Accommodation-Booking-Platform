@@ -21,16 +21,32 @@ const listingRoute = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
-//const Mongo_URL ='mongodb://127.0.0.1:27017/wanderlust';
-const dbUrl = process.env.ATLASDB_URL;
+//const Mongo_URL ='mongodb://127.0.0.1:27017/wanderlust';   
+// const dbUrl = process.env.ATLASDB_URL;                  <-- to uncomment these lines, when running the app in development mode, and comment the below line.
 
-main().then(()=>{
-    console.log("connected to DB");
-}).catch(err => console.log(err));
+// main().then(()=>{
+//     console.log("connected to DB");
+// }).catch(err => console.log(err));
 
-async function main(){
-    await mongoose.connect(dbUrl);//connecting with with online cloud based mongoAtlas-Database
+// async function main(){
+//     await mongoose.connect(dbUrl);//connecting with with online cloud based mongoAtlas-Database
+// }
+
+async function startServer() {
+    try {
+        await mongoose.connect(dbUrl);
+        console.log("Connected to MongoDB");
+
+        app.listen(process.env.PORT || 8080, "0.0.0.0", () => {
+            console.log("Server started");
+        });
+    } catch (err) {
+        console.error("Database connection failed:", err);
+        process.exit(1);
+    }
 }
+
+startServer();
 
 app.set("view engine","ejs");
 app.set("views",path.join(__dirname,"views"));
@@ -48,7 +64,7 @@ const store = MongoStore.create({
     touchAfter: 24 * 60 * 60 //in seconds
 });
 
-store.on("error",()=>{
+store.on("error",(err)=>{
     console.log("Error in MONGO SESSION-STORE", err);
 });
 
@@ -127,6 +143,12 @@ app.use((err,req,res,next)=>{
     // res.status(statusCode).send(message);
 });
 
-app.listen(8080,()=>{
-    console.log("server is listening to port 8080");
+// app.listen(8080,()=>{
+//     console.log("server is listening to port 8080");
+// });
+
+const PORT = process.env.PORT || 8080;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });
